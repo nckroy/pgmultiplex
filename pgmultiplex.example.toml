@@ -1,0 +1,45 @@
+# pgmultiplex configuration. Copy to pgmultiplex.toml and set the COM ports.
+# Find them with:  py pgmultiplex.py --list-ports
+
+[radio]
+name = "FTDX101MP"
+port = "COM3"           # hub port wired to the radio's RS-232C jack
+baud = 9600             # radio menu: OPERATION SETTING > GENERAL > 232C RATE
+bytesize = 8
+parity = "N"
+stopbits = 2            # safe with devices set to 1 or 2 stop bits
+reply_timeout_ms = 300  # how long to wait for the radio to answer a read
+set_timeout_ms = 50     # how long to wait for a "?;" after a set command
+min_gap_ms = 5          # pause between commands sent to the radio
+forward_unsolicited = true  # pass Auto Information (AI1;) output to every client
+
+[cache]
+# Reuse a radio reply this long. Both boxes polling FA; then cost one radio query.
+max_age_ms = 150
+
+[poll]
+# Optional: the mux itself reads these and sends the answers to every client,
+# for devices that only listen. Leave empty if the devices poll on their own.
+commands = []
+interval_ms = 250
+
+[[client]]
+name = "PGXL"
+port = "COM4"           # hub port wired to PGXL CAT A, through a null modem
+baud = 9600             # must match the PGXL's CAT/CI-V settings
+stopbits = 2
+read_only = false       # true drops any set command the device sends
+
+[[client]]
+name = "TGXL"
+port = "COM5"           # hub port wired to TGXL CAT A, through a null modem
+baud = 9600
+stopbits = 2
+read_only = false
+
+# More clients work the same way, for example logging software through a
+# com0com virtual pair (the mux opens one end, the logger the other):
+# [[client]]
+# name = "N1MM"
+# port = "COM20"
+# baud = 9600
